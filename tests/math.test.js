@@ -1,5 +1,5 @@
 // The page must show the same numbers as the tested Python in quant-trading-math.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { blackScholes, kellyFraction, kellyGrowth, normCdf, rng } from '../src/math.js';
 
 describe('normCdf', () => {

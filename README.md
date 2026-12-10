@@ -19,21 +19,21 @@ Every scene has sliders that reshape the picture as you drag, one headline numbe
 
 ## Run it
 
-Requires Node 20 or newer.
+Requires [Bun](https://bun.sh).
 
 ```bash
-npm install
-npm start        # dev server, opens the browser
+bun install
+bun start        # dev server, opens the browser
 ```
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Dev server with hot reload |
-| `npm start` | Same, and opens the browser |
-| `npm run build` | Production build into `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm test` | Unit tests for the math |
-| `npm run lint` | ESLint |
+| `bun dev` | Dev server with hot reload |
+| `bun start` | Same, and opens the browser |
+| `bun run build` | Production build into `dist/` |
+| `bun run preview` | Serve the production build locally |
+| `bun test` | Unit tests for the math |
+| `bun run lint` | ESLint |
 
 The build uses relative paths, so `dist/` can be hosted from any static host or sub-path.
 
