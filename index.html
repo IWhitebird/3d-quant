@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Quant · quant trading math you can see</title>
+<meta name="description" content="Interactive 3D explanations of the math behind quant trading: Bayes, PCA, gradient descent, random price paths, Black-Scholes and Kelly sizing.">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="stage"></div>
+<div id="veil" class="on"></div>
+<div id="err">Could not start 3D. This page needs WebGL and an internet connection (three.js loads from a CDN).</div>
+<div class="brand"><i></i>3D Quant <span>trading math you can see</span></div>
+<div class="tip">drag to rotate · scroll to zoom · ← → to switch</div>
+<div id="vignette"></div><div id="grain"></div>
+<section id="story" class="card" aria-live="polite"></section>
+<section id="lab" class="card"></section>
+<div id="caption" role="status"></div>
+<nav id="dock" aria-label="Visualizations"></nav>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
