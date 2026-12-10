@@ -5,3 +5,6 @@ dist/
 .DS_Store
 .env
 .env.*
+
+# local reference copy of the source repo (quant-trading-math); never committed
+.temp/
