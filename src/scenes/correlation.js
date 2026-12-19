@@ -27,9 +27,9 @@ export default {
     const wire = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), new THREE.MeshBasicMaterial({ color: T.pca.wire, wireframe: true, transparent: true, opacity: 0.1, depthWrite: false }));
     const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(D[0], D[1], D[2]));
     [shell, wire].forEach(o => { o.quaternion.copy(q); o.position.set(0, C, 0); g.add(o); });
-    const ax = D.map((d, i) => fatLine(g, 2, i ? T.second : T.mark, i ? 2.5 : 5, i ? 1.6 : 2.6));
+    const ax = D.map((d, i) => fatLine(g, 2, i ? T.second : T.mark, i ? 2.5 : 5, i ? 1.3 : 1.1));
     const tips = D.flatMap((d, i) => [1, -1].map(s => {
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(i ? 0.022 : 0.034, i ? 0.07 : 0.1, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(i ? T.second : T.mark).multiplyScalar(i ? 1.6 : 2.6) }));
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(i ? 0.022 : 0.034, i ? 0.07 : 0.1, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(i ? T.second : T.mark).multiplyScalar(i ? 1.3 : 1.1) }));
       cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().multiplyScalar(s)); g.add(cone); return { cone, d, s, i };
     }));
     thin(g, [[-1.05, C, 0], [1.05, C, 0]], T.line, 0.35); thin(g, [[0, 0, 0], [0, C + 0.78, 0]], T.line, 0.35); thin(g, [[0, C, -1.05], [0, C, 1.05]], T.line, 0.35);

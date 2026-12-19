@@ -5,7 +5,7 @@ import 'katex/dist/katex.min.css';
 import './styles.css';
 import { clamp, ease } from './math.js';
 import { renderer, composer, camera, controls, world, dust, fatMats, DOT } from './stage.js';
-import { FONT } from './kit.js';
+import { SERIF, MONO } from './kit.js';
 import { SCENES } from './scenes/index.js';
 
 const $ = s => document.querySelector(s), story = $('#story'), lab = $('#lab'), dock = $('#dock'), caption = $('#caption'), veil = $('#veil');
@@ -110,4 +110,4 @@ renderer.setAnimationLoop(() => {
   }
   controls.update(); composer.render();
 });
-document.fonts.load(FONT).catch(() => {}).finally(() => show(location.hash.slice(1)));
+Promise.all([SERIF, MONO].map(f => document.fonts.load(f))).catch(() => {}).finally(() => show(location.hash.slice(1)));

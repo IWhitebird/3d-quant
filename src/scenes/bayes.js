@@ -21,7 +21,7 @@ export default {
     const N = 10000, side = 100, mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0, envMapIntensity: 0.25 }), N);
     mesh.frustumCulled = false; g.add(mesh);
     const h = new Float32Array(N).fill(0.012), rgb = new Float32Array(N * 3), M = new THREE.Matrix4(), c = new THREE.Color();
-    const C = { tp: new THREE.Color(T.b.tp).multiplyScalar(1.7), fn: new THREE.Color(T.b.fn), fp: new THREE.Color(T.b.fp).multiplyScalar(1.5), tn: new THREE.Color(T.b.tn) };
+    const C = { tp: new THREE.Color(T.b.tp), fn: new THREE.Color(T.b.fn), fp: new THREE.Color(T.b.fp).multiplyScalar(0.72), tn: new THREE.Color(T.b.tn) };
     const lSick = label(g, 'really sick', [0, 0.5, 0], { color: T.b.tpText, size: 0.11 }), lFalse = label(g, 'false alarms', [0, 0.5, 0], { color: T.b.fpText, size: 0.11 });
     label(g, '10,000 people', [0, 0, 1.2], { color: T.ink });
     return (p, t, rv, dt) => {
@@ -35,7 +35,7 @@ export default {
         rgb[o] += (to.r - rgb[o]) * k; rgb[o + 1] += (to.g - rgb[o + 1]) * k; rgb[o + 2] += (to.b - rgb[o + 2]) * k; mesh.setColorAt(i, c.setRGB(rgb[o], rgb[o + 1], rgb[o + 2]));
       }
       mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
-      lSick.position.set(1 - 0.01 * Math.max(1, nSick / side), 0.58, 0); lFalse.position.set(-1 + 0.01 * Math.max(1, fp / side), 0.58, 0);
+      lSick.position.set(1 - 0.01 * Math.max(1, nSick / side), 0.7, 0); lFalse.position.set(-1 + 0.01 * Math.max(1, fp / side), 0.7, 0);
       lSick.material.opacity = lFalse.material.opacity = ease(rv * 2 - 1);
     };
   },

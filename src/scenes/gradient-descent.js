@@ -25,9 +25,9 @@ export default {
   init(g) {
     const D = 2, surf = makeSurface(g), F = surf.field(), MAX = 61;
     axes(g, { x: { name: 'Parameter 1', lo: '−2', hi: '2' }, z: { name: 'Parameter 2', lo: '−2', hi: '2' }, y: 'Loss' });
-    const trail = fatLine(g, MAX, T.mark, 3.5, 2.4);
-    const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.02, 12, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(T.mark).multiplyScalar(2.2) }), MAX); dots.frustumCulled = false; g.add(dots);
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.06, 32, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(T.ball).multiplyScalar(2.8) })); g.add(ball);
+    const trail = fatLine(g, MAX, T.mark, 3.5, 1.1);
+    const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.02, 12, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(T.mark).multiplyScalar(1.1) }), MAX); dots.frustumCulled = false; g.add(dots);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.06, 32, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(T.ball).multiplyScalar(1.5) })); g.add(ball);
     const M = new THREE.Matrix4(), P = new Float32Array(MAX * 3);
     return (p, t, rv) => {
       const top = 0.5 * (D * D + p.c * D * D) * 1.5;

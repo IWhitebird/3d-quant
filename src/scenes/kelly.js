@@ -21,7 +21,7 @@ export default {
   init(g) {
     const surf = makeSurface(g), F = surf.field(), mk = makeMarker(g), P = v => 0.5 + 0.4 * v, LO = -0.12;
     axes(g, { x: { name: 'Bet size', lo: '0%', hi: '100%' }, z: { name: 'Chance of winning', lo: '50%', hi: '90%' }, y: 'Growth per bet', zSide: -1 });
-    const ridge = fatLine(g, 65, 0xffffff, 3.5, 2.6);
+    const ridge = fatLine(g, 65, 0xffffff, 3.5, 1.6);
     const zero = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false })); g.add(zero);
     const lz = label(g, 'break-even', [1.05, 0, 1.05], { size: 0.08 }), lr = label(g, 'Kelly bet', [0, 0, 0], { size: 0.085, color: '#ffffff' });
     const grow = new THREE.Color(T.k.grow), flat = new THREE.Color(T.k.flat), lose = new THREE.Color(T.k.lose);

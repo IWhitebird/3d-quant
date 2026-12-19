@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { H, label, fatLine, axes } from '../kit.js';
-import { clamp, ease, normCdf, rng, pct, num, usd } from '../math.js';
+import { clamp, ease, lerp, normCdf, rng, pct, num, usd } from '../math.js';
 import { T } from '../theme.js';
 
 export default {
@@ -24,11 +24,11 @@ export default {
     const pos = new Float32Array(nP * nS * 6), col = new Float32Array(nP * nS * 6), geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); lines.frustumCulled = false; g.add(lines);
-    const mean = fatLine(g, nS + 1, 0xffffff, 4, 2.2), med = fatLine(g, nS + 1, T.mark, 4, 2.4), base = fatLine(g, 2, T.line, 1.5, 1);
+    const mean = fatLine(g, nS + 1, 0xffffff, 4, 1.5), med = fatLine(g, nS + 1, T.mark, 4, 1.1), base = fatLine(g, 2, T.line, 1.5, 1);
     const lAvg = label(g, 'average', [0, 0, 0], { color: '#ffffff', size: 0.09 }), lTyp = label(g, 'typical', [0, 0, 0], { color: T.markText, size: 0.09 }), l100 = label(g, '$100', [0, 0, 0], { size: 0.085 });
     const ax = axes(g, { x: { name: 'Time', lo: 'today', hi: '5 years' }, y: 'Price' }), lTop = label(g, '$300', [-1.2, H, -1], { size: 0.085 });
     const bins = 18, bars = [], len = new Float32Array(bins);
-    for (let b = 0; b < bins; b++) { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ transparent: true, opacity: 0.85, roughness: 0.3 })); g.add(m); bars.push(m); }
+    for (let b = 0; b < bins; b++) { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ transparent: true, opacity: 0.9, roughness: 0.8, envMapIntensity: 0.3 })); g.add(m); bars.push(m); }
     const up = new THREE.Color(T.up).multiplyScalar(T.thread), dn = new THREE.Color(T.dn).multiplyScalar(0.8), ends = new Float32Array(nP);
     let top = 0;
     return (p, t, rv, dt) => {
@@ -50,14 +50,15 @@ export default {
       mean.commit(drawn + 1); med.commit(drawn + 1);
       base.set(0, -1, Y(100), 1); base.set(1, 1, Y(100), 1); base.commit();
       const yA = Y(100 * Math.exp(p.mu * p.T)), yM = Y(100 * Math.exp(drift * p.T)), gap = Math.max(0.1 - (yA - yM), 0) / 2, show = ease(rv * 4 - 3);
-      lAvg.position.set(0.86, yA + 0.07 + gap, 1); lTyp.position.set(0.86, yM - 0.07 - gap, 1); lAvg.material.opacity = lTyp.material.opacity = show;
+      const yT = lerp(yM - 0.07 - gap, yM + 0.07, clamp((0.2 - yM) / 0.08)); // near the floor the label moves above its line, clear of the axis text
+      lAvg.position.set(0.86, Math.max(yA + 0.07 + gap, yT + 0.1), 1); lTyp.position.set(0.86, yT, 1); lAvg.material.opacity = lTyp.material.opacity = show;
       l100.position.set(-1.17, Y(100), 1); lTop.setText(usd(Math.round(top / 10) * 10, 0)); ax.xHi.setText(Math.round(p.T) + (Math.round(p.T) > 1 ? ' years' : ' year'));
       const counts = new Array(bins).fill(0); for (let i = 0; i < nP; i++) counts[Math.min(bins - 1, Math.floor(ends[i] / top * bins))]++;
       const mx = Math.max(...counts), k = 1 - Math.exp(-dt * 8);
       bars.forEach((m, b) => { // sideways histogram of where the futures land
         len[b] += (0.7 * counts[b] / mx * show - len[b]) * k; const L = Math.max(len[b], 1e-4);
         m.scale.set(L, H / bins * 0.84, 0.34); m.position.set(1.03 + L / 2, (b + 0.5) / bins * H, 0); m.visible = L > 0.002;
-        const above = (b + 0.5) / bins * top >= 100; const bc = above ? T.up : T.dn; m.material.color.set(bc); m.material.emissive.set(bc).multiplyScalar(0.22);
+        const above = (b + 0.5) / bins * top >= 100; const bc = above ? T.up : T.dn; m.material.color.set(bc).multiplyScalar(above ? 0.62 : 0.9);
       });
     };
   },

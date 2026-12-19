@@ -12,7 +12,7 @@ export const stage = document.getElementById('stage');
 export let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true }); }
 catch (e) { document.getElementById('err').style.display = 'grid'; throw e; }
-renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
 stage.append(renderer.domElement);
 export const scene3 = new THREE.Scene();
 export function setBackdrop(stops) { // deep vertical gradient behind everything
@@ -25,7 +25,7 @@ scene3.environmentIntensity = 0.55;
 export const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
 export const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.5; controls.minDistance = 2; controls.maxDistance = 10;
-export const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 5, 2); scene3.add(key);
+export const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(3, 5, 2); scene3.add(key);
 export const rim = new THREE.DirectionalLight(0x7aa2ff, 1.2); rim.position.set(-4, 2, -3); scene3.add(rim);
 
 export const DOT = (() => { // soft round sprite shared by every point cloud
@@ -52,7 +52,7 @@ export const world = new THREE.Group(); scene3.add(world);
 
 export const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene3, camera));
-export const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.42, 0.55, 1.0); composer.addPass(bloom); // only HDR (>1) pixels glow
+export const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.42, 0.4, 1.15); composer.addPass(bloom); // only deliberately over-driven pixels glow, never a plainly lit surface
 composer.addPass(new OutputPass());
 export const fatMats = []; // thick-line materials need the viewport size, so the stage keeps track of them
 export const view = new THREE.Vector2(1, 1);
