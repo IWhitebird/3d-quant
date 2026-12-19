@@ -14,7 +14,7 @@ export function label(g, text, pos, { color = T.sub, size = 0.1 } = {}) {
   let cur;
   sp.setText = s => {
     if (s === cur) return; if (cur !== undefined) tex.dispose(); cur = s;
-    const font = /^[-+$\d.,%× ]+$/.test(s) ? MONO : SERIF; // numbers in the mono face, words in the display serif, as in the panels
+    const font = /^[-−+±$\d.,%×kM ]+$/.test(s) ? MONO : SERIF; // numbers in the mono face, words in the display serif, as in the panels
     ctx.font = font; const w = Math.ceil(ctx.measureText(s).width) + 48; cv.width = w; cv.height = 128;
     ctx.font = font; ctx.fillStyle = color; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 10; ctx.fillText(s, 24, 68); ctx.fillText(s, 24, 68); // soft dark halo keeps text readable over bright shapes
     tex.needsUpdate = true; const k = (view.x < 700 ? 1.6 : 1) * 1.25; sp.scale.set(k * size * w / 128, k * size, 1); // larger on phones
@@ -89,4 +89,68 @@ export function makeMarker(g, color = T.mark) { // glowing "you are here" ball w
     const p = stem.geometry.attributes.position; p.setXYZ(0, x, 0, z); p.setXYZ(1, x, y, z); p.needsUpdate = true;
     const w = (t * 0.7) % 1; ring.position.set(x, 0.003, z); ring.scale.setScalar(0.04 + 0.2 * w); ring.material.opacity = 0.8 * (1 - w);
   } };
+}
+
+// Matte boxes for histograms, order books and matrices, drawn in one call. Bar i stands on (x, y, z), is w wide and d deep,
+// and reaches from y to y + h (h may be negative). Pass a THREE.Color (T.matte.*) to recolour it.
+export function makeBars(g, n, { opacity = 1 } = {}) {
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0, envMapIntensity: 0.3, transparent: opacity < 1, opacity }), n);
+  mesh.frustumCulled = false; g.add(mesh);
+  const M = new THREE.Matrix4();
+  for (let i = 0; i < n; i++) { mesh.setMatrixAt(i, M.makeScale(0, 0, 0)); mesh.setColorAt(i, T.matte.bone); }
+  return {
+    mesh,
+    set(i, x, y, z, w, h, d, color) { mesh.setMatrixAt(i, M.makeScale(w, Math.max(Math.abs(h), 1e-4), d).setPosition(x, h < 0 ? y + h : y, z)); if (color) mesh.setColorAt(i, color); },
+    hide(i) { mesh.setMatrixAt(i, M.makeScale(0, 0, 0)); },
+    commit() { mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true; },
+  };
+}
+// Soft round dots for scatter plots and samples. Pass a THREE.Color (T.flat.*) per point.
+export function makePoints(g, n, { size = 0.05, opacity = 1 } = {}) {
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3).fill(0.8), geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const points = new THREE.Points(geo, new THREE.PointsMaterial({ map: DOT, size, vertexColors: true, transparent: true, opacity, depthWrite: false })); points.frustumCulled = false; g.add(points);
+  return {
+    points,
+    set(i, x, y, z, color) { pos[3 * i] = x; pos[3 * i + 1] = y; pos[3 * i + 2] = z; if (color) { col[3 * i] = color.r; col[3 * i + 1] = color.g; col[3 * i + 2] = color.b; } },
+    commit(count = n) { geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true; geo.setDrawRange(0, Math.max(0, Math.round(count))); },
+  };
+}
+// A translucent band with n cross-sections: the area under a curve, a confidence cone, a drawdown. set() hangs a curtain from (x, y, z)
+// down to height y0; span() joins any two points. Unlit, so it never blows out.
+export function makeRibbon(g, n, { color = T.ink, opacity = 0.22 } = {}) {
+  const pos = new Float32Array(n * 6), col = new Float32Array(n * 6), idx = [], base = new THREE.Color(color), geo = new THREE.BufferGeometry();
+  for (let i = 0; i < n * 2; i++) { col[3 * i] = base.r; col[3 * i + 1] = base.g; col[3 * i + 2] = base.b; }
+  for (let i = 0; i < n - 1; i++) { const a = 2 * i; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false })); mesh.frustumCulled = false; g.add(mesh);
+  const R = {
+    mesh,
+    span(i, ax, ay, az, bx, by, bz, c) { const o = 6 * i; pos[o] = ax; pos[o + 1] = ay; pos[o + 2] = az; pos[o + 3] = bx; pos[o + 4] = by; pos[o + 5] = bz; if (c) { col[o] = col[o + 3] = c.r; col[o + 1] = col[o + 4] = c.g; col[o + 2] = col[o + 5] = c.b; } },
+    set(i, x, y, z, y0 = 0, c) { R.span(i, x, y0, z, x, y, z, c); },
+    commit(count = n) { geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true; geo.setDrawRange(0, Math.max(0, Math.round(count) - 1) * 6); },
+  };
+  return R;
+}
+// A bundle of thin paths (simulated futures), stored by time step so commit(steps) sweeps them in from the start. Additive: crossings brighten.
+export function makeThreads(g, nPaths, nSteps, { opacity = 0.8 } = {}) {
+  const pos = new Float32Array(nPaths * nSteps * 6), col = new Float32Array(nPaths * nSteps * 6), geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false })); lines.frustumCulled = false; g.add(lines);
+  return {
+    lines,
+    set(i, k, x, y, z) { // point k (0..nSteps) of path i
+      if (k < nSteps) { const o = (k * nPaths + i) * 6; pos[o] = x; pos[o + 1] = y; pos[o + 2] = z; }
+      if (k > 0) { const o = ((k - 1) * nPaths + i) * 6 + 3; pos[o] = x; pos[o + 1] = y; pos[o + 2] = z; }
+    },
+    tint(i, c, from = 0.35) { // colour of path i (T.threads.*), fading in along its length
+      for (let k = 0; k < nSteps; k++) { const o = (k * nPaths + i) * 6, f = from + (1 - from) * k / nSteps; col[o] = col[o + 3] = c.r * f; col[o + 1] = col[o + 4] = c.g * f; col[o + 2] = col[o + 5] = c.b * f; }
+    },
+    commit(steps = nSteps) { geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true; geo.setDrawRange(0, Math.round(clamp(steps, 0, nSteps)) * nPaths * 2); },
+  };
+}
+// A faint reference sheet: a zero level, a threshold, a wall. Flat on the floor unless upright (then it faces +z; rotate it as needed).
+export function makePlane(g, { w = 2, d = 2, color = 0xffffff, opacity = 0.07, upright = false } = {}) {
+  const geo = new THREE.PlaneGeometry(w, d); if (!upright) geo.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false })); g.add(m); return m;
 }

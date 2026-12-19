@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { H, label, fatLine, axes, makeSurface, makeMarker } from '../kit.js';
-import { clamp, ease, kellyFraction, kellyGrowth, pct, num, usd } from '../math.js';
-import { T } from '../theme.js';
+import { H, label, fatLine, axes, makeSurface, makeMarker } from '../../kit.js';
+import { clamp, ease, kellyFraction, kellyGrowth, pct, num, usd } from '../../math.js';
+import { T } from '../../theme.js';
 
 export default {
-  id: 'kelly', n: '06', nav: 'Kelly sizing', level: 'Level 8 · Portfolio and risk', cam: [-3.4, 2.4, 3.9],
+  id: 'kelly', ref: '8.4', nav: 'Kelly sizing', cam: [-3.4, 2.4, 3.9],
   title: 'Even with an edge, betting too big loses',
   tex: String.raw`f^*=p-\dfrac{1-p}{b}`,
   plain: 'You have a bet you win more often than you lose. How much of your money should you stake each time? This surface is your long-run growth: <b>bright grows, red shrinks</b>. The white ridge is the Kelly bet, the fastest growth possible. Bet about twice that and you go broke while holding an edge.',

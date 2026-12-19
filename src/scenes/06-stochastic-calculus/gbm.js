@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { H, label, fatLine, axes } from '../kit.js';
-import { clamp, ease, lerp, normCdf, rng, pct, num, usd } from '../math.js';
-import { T } from '../theme.js';
+import { H, label, fatLine, axes } from '../../kit.js';
+import { clamp, ease, lerp, normCdf, rng, pct, num, usd } from '../../math.js';
+import { T } from '../../theme.js';
 
 export default {
-  id: 'gbm', n: '04', nav: 'Random paths', level: 'Level 6 · Stochastic calculus', cam: [3.2, 2.3, 4.1],
+  id: 'gbm', ref: '6.3', nav: 'GBM price paths', cam: [3.2, 2.3, 4.1],
   title: 'One stock, a hundred possible futures',
   tex: String.raw`S_t=S_0\,\exp\!\Big(\big(\mu-\tfrac{\sigma^2}{2}\big)t+\sigma W_t\Big)`,
   plain: 'Every thread is one possible future for a $100 stock with the same average return and the same volatility. Threads that end below $100 are drawn in the <b>warning colour</b>. The thick white line is the average outcome, the thick coloured line is the typical one. Volatility drags the typical outcome below the average.',
@@ -70,7 +70,7 @@ export default {
         { k: 'Average ending value', v: usd(mean), sw: '#ffffff' }, { k: 'Typical ending value', v: usd(med), sw: T.mark },
         { k: 'Volatility drag per year', v: pct(0.5 * p.sigma ** 2, 2) }, { k: 'Chance of ending below $100', v: pct(below), tone: below > 0.5 ? 'bad' : '' },
       ],
-      code: `qm.gbm_expected_price(s0=100, mu=${num(p.mu)}, t=${num(p.T, 1)})   # ${num(mean)}\nqm.volatility_drag(sigma=${num(p.sigma)})               # ${num(0.5 * p.sigma ** 2, 4)}`,
+      code: `sc = qm.stochastic\nsc.gbm_expected_price(\n    s0=100, mu=${num(p.mu)}, t=${num(p.T, 1)})   # ${num(mean)}\nsc.volatility_drag(sigma=${num(p.sigma)})   # ${num(0.5 * p.sigma ** 2, 4)}`,
     };
   },
 };

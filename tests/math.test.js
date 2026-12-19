@@ -1,6 +1,7 @@
-// The page must show the same numbers as the tested Python in quant-trading-math.
+// The shared numeric core. The page must show the same numbers as the tested Python in quant-trading-math;
+// the level-by-level ports are checked in tests/levelNN.test.js.
 import { describe, expect, it } from 'bun:test';
-import { blackScholes, kellyFraction, kellyGrowth, normCdf, rng } from '../src/math.js';
+import { blackScholes, kellyFraction, kellyGrowth, normCdf, normInv, rng, solve, uniform } from '../src/math.js';
 
 describe('normCdf', () => {
   it('matches the standard normal table', () => {
@@ -44,4 +45,18 @@ describe('rng', () => {
     expect(sum / n).toBeCloseTo(0, 1);
     expect(sq / n).toBeCloseTo(1, 1);
   });
+});
+
+describe('normInv', () => {
+  it('inverts the normal table', () => {
+    expect(normInv(0.5)).toBeCloseTo(0, 9);
+    expect(normInv(0.95)).toBeCloseTo(1.6448536, 6);
+    expect(normInv(0.975)).toBeCloseTo(1.959964, 6);
+    expect(normInv(0.001)).toBeCloseTo(-3.0902323, 6);
+  });
+});
+
+describe('uniform and solve', () => {
+  it('draws reproducible numbers in [0, 1)', () => { const a = uniform(3), b = uniform(3); for (let i = 0; i < 200; i++) { const x = a(); expect(x).toBe(b()); expect(x >= 0 && x < 1).toBe(true); } });
+  it('solves a small linear system', () => { const x = solve([[2, 1], [1, 3]], [3, 5]); expect(x[0]).toBeCloseTo(0.8, 12); expect(x[1]).toBeCloseTo(1.4, 12); });
 });

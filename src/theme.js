@@ -11,3 +11,9 @@ export const T = { // black and bone-white, one vermilion signal colour, film gr
   k: { grow: '#f4efe4', flat: '#6f6c66', lose: '#ff5a36' },
 };
 T.ramp = T.stops.map(c => new THREE.Color(c));
+// Ready-made THREE.Color tones, so scenes never hard-code a colour.
+const tone = (hex, k = 1) => new THREE.Color(hex).multiplyScalar(k);
+T.matte = { bone: tone(T.ink, 0.7), red: tone(T.mark, 0.9), grey: tone('#85827b', 0.75), dark: tone('#2b2a28') }; // big lit shapes: already dimmed, so the key light never pushes them into bloom
+T.glow = { bone: tone('#ffffff', 1.5), red: tone(T.mark, 1.1) }; // thin accents only: lines and small balls
+T.threads = { up: tone(T.up, T.thread), dn: tone(T.dn, 0.8), dim: tone(T.line, 0.45) }; // additive path bundles
+T.flat = { bone: tone(T.ink), red: tone(T.mark), grey: tone(T.sub), dim: tone(T.line) }; // unlit things: dots and ribbons

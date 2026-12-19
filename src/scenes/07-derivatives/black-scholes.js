@@ -1,8 +1,8 @@
-import { label, fatLine, axes, ramp, makeSurface, makeMarker } from '../kit.js';
-import { clamp, lerp, ease, blackScholes, pct, num, usd } from '../math.js';
+import { label, fatLine, axes, ramp, makeSurface, makeMarker } from '../../kit.js';
+import { clamp, lerp, ease, blackScholes, pct, num, usd } from '../../math.js';
 
 export default {
-  id: 'bs', n: '05', nav: 'Black-Scholes', level: 'Level 7 · Derivatives', cam: [-3.4, 2.4, 3.9],
+  id: 'bs', ref: '7.1', nav: 'Black-Scholes', cam: [-3.4, 2.4, 3.9],
   title: 'What an option is worth, everywhere at once',
   tex: String.raw`C=S\,N(d_1)-K\,e^{-rT}\,N(d_2)`,
   plain: 'A call option is the right to buy a stock at $100 later. This surface is its value for <b>every stock price</b> and <b>every amount of time left</b>. At expiry it is a sharp hockey stick. Time and volatility inflate it. The Greeks are simply the slopes and curves of this one shape.',

@@ -1,4 +1,4 @@
-// App shell: panels, controls, scene switching and the render loop.
+// App shell: panels, controls, navigation, scene switching and the render loop.
 import * as THREE from 'three';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
@@ -6,20 +6,45 @@ import './styles.css';
 import { clamp, ease } from './math.js';
 import { renderer, composer, camera, controls, world, dust, fatMats, DOT } from './stage.js';
 import { SERIF, MONO } from './kit.js';
-import { SCENES } from './scenes/index.js';
+import { LEVELS, SCENES } from './scenes/index.js';
 
-const $ = s => document.querySelector(s), story = $('#story'), lab = $('#lab'), dock = $('#dock'), caption = $('#caption'), veil = $('#veil');
+const $ = s => document.querySelector(s), story = $('#story'), lab = $('#lab'), dock = $('#dock'), index = $('#index'), caption = $('#caption'), veil = $('#veil');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cur, target = {}, shown = {}, update = null, ui = {}, tShow = 0, auto = false, userMoved = false, capTimer;
 const camTo = new THREE.Vector3(), camFrom = new THREE.Vector3(), LOOK = new THREE.Vector3(0, 0.4, 0);
 controls.addEventListener('start', () => { userMoved = true; });
+const go = id => { location.hash = id; };
 
-SCENES.forEach(s => { const b = document.createElement('button'); b.dataset.id = s.id; b.innerHTML = `<small>${s.n}</small><b>${s.nav}</b>`; b.onclick = () => { location.hash = s.id; }; dock.append(b); });
-dock.insertAdjacentHTML('beforeend', '<span class="sep"></span><button class="icon" id="replay" title="Replay the animation" aria-label="Replay the animation">↻</button>');
+// Dock: the ten levels on the left, the open level's formulas in the middle.
+dock.innerHTML = `<div class="lv"><small></small><div class="nums" role="group" aria-label="Levels">${LEVELS.map(L => `<button data-lv="${L.n}" title="Level ${L.n} · ${L.name}"${L.scenes.length ? '' : ' disabled'}>${L.n}</button>`).join('')}</div></div>
+  <span class="sep"></span><div class="sc"></div><span class="sep"></span>
+  <button class="icon" id="all" title="All ${SCENES.length} formulas" aria-label="All formulas" aria-expanded="false">☰</button>
+  <button class="icon" id="replay" title="Replay the animation" aria-label="Replay the animation">↻</button>`;
+const last = {}; // the formula last opened in each level, so a level button returns you to where you were
+dock.querySelectorAll('[data-lv]').forEach(b => { b.onclick = () => { const L = LEVELS[b.dataset.lv - 1]; go((last[L.n] || L.scenes[0]).id); }; });
 $('#replay').onclick = () => { tShow = performance.now() / 1000; };
+function renderNav(s) {
+  const L = s.lvl, sc = dock.querySelector('.sc'); last[L.n] = s;
+  dock.querySelector('.lv small').textContent = `Level ${L.n} · ${L.name}`;
+  dock.querySelectorAll('[data-lv]').forEach(b => b.setAttribute('aria-current', +b.dataset.lv === L.n));
+  if (sc.dataset.lv !== String(L.n)) { sc.dataset.lv = L.n; sc.innerHTML = L.scenes.map(x => `<button data-id="${x.id}"><small>${x.ref}</small><b>${x.nav}</b></button>`).join(''); }
+  document.querySelectorAll('#dock .sc button, #index button[data-id]').forEach(b => b.setAttribute('aria-current', b.dataset.id === s.id));
+  dock.querySelector('.sc [aria-current=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+dock.querySelector('.sc').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.id); });
+
+// Index: every level and formula on one page.
+index.innerHTML = `<header><h2>${LEVELS.length} levels, ${SCENES.length} formulas</h2><p>the math behind trading systems, one picture at a time</p><button class="close">Close ✕</button></header>
+  <div class="grid">${LEVELS.map(L => `<article><small>Level ${String(L.n).padStart(2, '0')}</small><h3>${L.name}</h3><p>${L.tagline}</p>${L.scenes.map(s => `<button data-id="${s.id}"><small>${s.ref}</small>${s.nav}</button>`).join('')}</article>`).join('')}</div>`;
+const openIndex = on => { index.classList.toggle('on', on); index.inert = !on; $('#all').setAttribute('aria-expanded', on); };
+openIndex(false);
+$('#all').onclick = () => openIndex(!index.classList.contains('on'));
+index.addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.id) go(b.dataset.id); if (b || e.target === index) openIndex(false); });
+
 addEventListener('keydown', e => {
+  if (e.key === 'Escape') return openIndex(false);
   if (e.target.matches('input, button') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-  const i = SCENES.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1); location.hash = SCENES[(i + SCENES.length) % SCENES.length].id;
+  const i = SCENES.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1); go(SCENES[(i + SCENES.length) % SCENES.length].id);
 });
 function renderFormula() { const el = $('.formula'); if (el && katex && cur) katex.render(cur.tex, el, { throwOnError: false, displayMode: true }); }
 function say(text) { caption.textContent = text; caption.classList.add('on'); clearTimeout(capTimer); capTimer = setTimeout(() => caption.classList.remove('on'), 9000); }
@@ -30,7 +55,7 @@ function apply(set, note) { // a "try this" button: glide the sliders there so t
   if (note) say(note); else caption.classList.remove('on');
 }
 function buildPanels() {
-  story.innerHTML = `<div class="chip" style="--i:0">${cur.level}</div><h1 style="--i:1">${cur.title}</h1>
+  story.innerHTML = `<div class="chip" style="--i:0">Level ${cur.lvl.n} · ${cur.lvl.name}</div><h1 style="--i:1">${cur.title}</h1>
     <div class="formula" style="--i:2">${cur.tex}</div><p class="plain" style="--i:3">${cur.plain}</p>
     <h2 style="--i:4">Try this</h2><div class="tries" style="--i:5"></div>`;
   renderFormula();
@@ -46,7 +71,7 @@ function buildPanels() {
   cur.controls.forEach(c => {
     const d = document.createElement('div'); d.className = 'ctl';
     if (c.type === 'seg') {
-      d.innerHTML = `<div class="seg" role="group" aria-label="What to show">${c.options.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`;
+      d.innerHTML = `<div class="seg" role="group" aria-label="${c.label || 'What to show'}">${c.options.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`;
       const mark = v => d.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
       d.querySelectorAll('button').forEach(b => b.onclick = () => { target[c.key] = shown[c.key] = b.dataset.v; mark(b.dataset.v); });
       ui.seg[c.key] = mark; mark(c.value);
@@ -70,10 +95,11 @@ function paint() { // refresh the read-outs from the values currently on screen,
 function clearWorld() {
   world.traverse(o => { o.geometry?.dispose(); if (o.material) { if (o.material.map !== DOT) o.material.map?.dispose(); o.material.dispose(); } }); world.clear(); fatMats.length = 0;
 }
+function fail(e) { console.error(e); update = null; say('This scene hit an error and stopped. The others still work.'); } // one broken scene must not take the page down
 function enter(s) {
   cur = s; target = Object.fromEntries(s.controls.map(c => [c.key, c.value])); shown = { ...target }; auto = false; userMoved = false;
-  dock.querySelectorAll('button[data-id]').forEach(b => b.setAttribute('aria-current', b.dataset.id === s.id));
-  caption.classList.remove('on'); clearWorld(); update = s.init(world); buildPanels();
+  renderNav(s); caption.classList.remove('on'); clearWorld(); buildPanels();
+  try { update = s.init(world); } catch (e) { fail(e); }
   camTo.set(...s.cam); camFrom.copy(camTo).multiplyScalar(1.55).setY(camTo.y * 0.55); controls.target.copy(LOOK);
   tShow = performance.now() / 1000; veil.classList.remove('on');
 }
@@ -84,7 +110,7 @@ function enter(s) {
 }
 let pending;
 function show(id) {
-  const s = SCENES.find(x => x.id === id) || SCENES[0]; if (s === cur) return;
+  const s = SCENES.find(x => x.id === id) || SCENES[0]; openIndex(false); if (s === cur) return;
   veil.classList.add('on'); clearTimeout(pending); pending = setTimeout(() => enter(s), cur ? 280 : 0);
 }
 addEventListener('hashchange', () => show(location.hash.slice(1)));
@@ -93,7 +119,7 @@ const clock = new THREE.Clock(), tmp = new THREE.Vector3();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), t = performance.now() / 1000;
   dust.rotation.y = t * 0.012;
-  if (cur && update) {
+  if (cur) {
     const rate = reduce ? 1e3 : auto ? 3.2 : 12; let moving = false;
     for (const k in ui.sliders) { // ease the displayed value toward the slider, so shapes morph instead of jumping
       const { input, out, c } = ui.sliders[k], d = target[k] - shown[k];
@@ -102,7 +128,7 @@ renderer.setAnimationLoop(() => {
     }
     if (auto && !moving) auto = false;
     const rv = reduce ? 1 : clamp((t - tShow) / 2.2);
-    update(shown, t, rv, dt); paint();
+    if (update) try { update(shown, t, rv, dt); paint(); } catch (e) { fail(e); }
     if (!userMoved && !reduce) { // fly in, then sway gently until the visitor takes over
       const a = Math.sin((t - tShow) * 0.28) * 0.2, e = ease((t - tShow) / 2.4);
       tmp.lerpVectors(camFrom, camTo, e); camera.position.set(tmp.x * Math.cos(a) + tmp.z * Math.sin(a), tmp.y, tmp.z * Math.cos(a) - tmp.x * Math.sin(a));

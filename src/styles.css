@@ -100,6 +100,35 @@ pre { font: 12px/1.6 var(--mono); color: #c9d3ee; background: rgba(0, 0, 0, .3);
 #dock button[aria-current=true] b { color: var(--text); } #dock button[aria-current=true] small { color: var(--accent); }
 #dock .sep { width: 1px; height: 30px; background: var(--edge); margin: 0 4px; flex: none; }
 #dock .icon { padding: 9px 13px; font-size: 16px; color: var(--muted); }
+#dock { z-index: 11; }
+#dock .sc { display: flex; gap: 4px; }
+#dock .lv { padding: 4px 8px 4px 10px; }
+#dock .lv small { display: block; font: 600 10.5px var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--dim); white-space: nowrap; margin-bottom: 6px; }
+#dock .nums { display: flex; gap: 2px; }
+#dock .nums button { width: 25px; padding: 3px 0; text-align: center; font: 500 12px var(--mono); color: var(--muted); }
+#dock .nums button[aria-current=true] { background: var(--accent); color: #0a0a0a; box-shadow: none; }
+#dock .nums button:disabled { opacity: .28; cursor: default; background: none; }
+
+/* index: every level and formula on one page */
+#index {
+  position: fixed; inset: 0; z-index: 10; display: grid; align-content: center; padding: 48px clamp(20px, 5vw, 80px) 120px; overflow-y: auto;
+  background: rgba(5, 5, 5, .9); backdrop-filter: blur(18px) grayscale(1); -webkit-backdrop-filter: blur(18px) grayscale(1); opacity: 0; pointer-events: none; transition: opacity .3s ease;
+}
+#index.on { opacity: 1; pointer-events: auto; }
+#index header { display: flex; align-items: baseline; gap: 20px; padding-bottom: 18px; margin-bottom: 28px; border-bottom: 1px solid var(--edge); }
+#index h2 { font: 400 46px/1 var(--display); letter-spacing: -.01em; text-transform: none; color: var(--text); margin: 0; }
+#index header p { flex: 1; margin: 0; font: italic 400 21px var(--display); color: var(--dim); }
+#index .close { background: none; border: 1px solid var(--edge); border-radius: 2px; padding: 7px 12px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+#index .close:hover { color: var(--text); border-color: var(--muted); }
+#index .grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 34px 28px; }
+#index article > small { font: 500 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--bad); }
+#index h3 { font: 400 26px/1.05 var(--display); margin: 5px 0 3px; }
+#index article > p { margin: 0 0 11px; font: italic 400 15.5px/1.25 var(--display); color: var(--dim); }
+#index article button { display: flex; gap: 10px; align-items: baseline; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--edge); padding: 7px 2px; font-size: 13.5px; color: var(--soft); transition: color .2s, padding .2s; }
+#index article button small { flex: none; width: 30px; font: 500 10.5px var(--mono); color: var(--dim); }
+#index article button:hover { color: var(--text); padding-left: 7px; }
+#index article button[aria-current=true] { color: var(--text); font-weight: 600; }
+#index article button[aria-current=true] small { color: var(--bad); }
 
 /* film grain and vignette, drawn over everything so panels and scene share one texture */
 #grain, #vignette { position: fixed; pointer-events: none; display: none; }
@@ -134,5 +163,10 @@ html dt i { box-shadow: none; }
   .card { position: static; width: auto !important; max-height: none; margin: 12px; }
   #caption { bottom: 96px; max-width: calc(100vw - 24px); }
   #dock { bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+  #index { align-content: start; padding: 28px 18px 110px; }
+  #index header { flex-wrap: wrap; gap: 8px 16px; }
+  #index h2 { font-size: 34px; }
+  #index .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 18px; }
 }
+@media (max-width: 560px) { #index .grid { grid-template-columns: 1fr; } #index header p { flex-basis: 100%; order: 3; font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { #grain { animation: none; } .card > * { animation: none; } * { transition: none !important; } }

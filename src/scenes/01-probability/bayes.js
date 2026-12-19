@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { label } from '../kit.js';
-import { ease, pct, num } from '../math.js';
-import { T } from '../theme.js';
+import { label } from '../../kit.js';
+import { ease, pct, num } from '../../math.js';
+import { T } from '../../theme.js';
 
 export default {
-  id: 'bayes', n: '01', nav: "Bayes' rule", level: 'Level 1 · Probability', cam: [3.3, 2.5, 3.9],
+  id: 'bayes', ref: '1.1', nav: "Bayes' rule", cam: [3.3, 2.5, 3.9],
   title: 'A positive test is not the whole story',
   tex: String.raw`P(\text{sick}\mid +)=\dfrac{P(+\mid\text{sick})\;P(\text{sick})}{P(+)}`,
   plain: 'Each tile is one of <b>10,000 people</b>. Tall tiles tested positive. One wall is the people who are really sick, the other is healthy people the test got wrong. When an illness is rare, a few mistakes on the huge healthy crowd add up to as many positives as the real cases.',
@@ -47,7 +47,7 @@ export default {
         { k: 'Sick, tested positive', v: tp.toLocaleString(), sw: T.b.tp }, { k: 'Healthy, tested positive', v: fp.toLocaleString(), sw: T.b.fp },
         { k: 'Sick, test missed it', v: (nSick - tp).toLocaleString(), sw: T.b.fn },
       ],
-      code: `qm.probability.bayes_posterior(\n    prior=${num(p.prev, 3)}, p_pos_given_a=${num(p.acc, 3)},\n    p_pos_given_not_a=${num(1 - p.acc, 3)})   # ${num(post, 3)}`,
+      code: `qm.bayes_posterior(\n    prior=${num(p.prev, 3)}, p_pos_given_a=${num(p.acc, 3)},\n    p_pos_given_not_a=${num(1 - p.acc, 3)})   # ${num(post, 3)}`,
     };
   },
 };

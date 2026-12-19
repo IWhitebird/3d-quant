@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { fatLine, axes, ramp, makeSurface } from '../kit.js';
-import { clamp, lerp, num } from '../math.js';
-import { T } from '../theme.js';
+import { fatLine, axes, ramp, makeSurface } from '../../kit.js';
+import { clamp, lerp, num } from '../../math.js';
+import { T } from '../../theme.js';
 
 export default {
-  id: 'gd', n: '03', nav: 'Gradient descent', level: 'Level 4 · Calculus and optimization', cam: [2.5, 3.5, 3.5],
+  id: 'gd', ref: '4.2', nav: 'Gradient descent', cam: [2.5, 3.5, 3.5],
   title: 'Walk downhill, but mind your step size',
   tex: String.raw`\theta\leftarrow\theta-\eta\,\nabla L(\theta)\qquad \eta<\dfrac{2}{\text{curvature}}`,
   plain: 'The bowl is a loss: lower is better. The ball keeps stepping in the steepest downhill direction, which is how models get fitted. Small steps are slow. Bigger steps zig-zag across the steep valley. Past a hard limit every step lands <b>higher</b> than the last and the fit blows up.',
@@ -51,7 +51,7 @@ export default {
         { k: 'Largest safe step size', v: num(limit, 3) }, { k: 'Your step size', v: num(p.lr, 2), tone: state },
         { k: 'Steps to cut the loss by 99%', v: state === 'bad' ? 'never' : reach < 0 ? '60+' : String(reach), tone: state === 'bad' ? 'bad' : '' },
       ],
-      code: `qm.max_stable_learning_rate(curvature=${num(p.c, 1)})   # ${num(limit, 3)}\nqm.gd_converges(lr=${num(p.lr)}, curvature=${num(p.c, 1)})    # ${p.lr < limit ? 'True' : 'False'}`,
+      code: `opt = qm.optimization\nopt.max_stable_learning_rate(\n    curvature=${num(p.c, 1)})            # ${num(limit, 3)}\nopt.gd_converges(\n    lr=${num(p.lr)}, curvature=${num(p.c, 1)})   # ${p.lr < limit ? 'True' : 'False'}`,
     };
   },
 };

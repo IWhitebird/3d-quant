@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import { label, thin, fatLine } from '../kit.js';
-import { clamp, ease, rng, pct, num } from '../math.js';
-import { DOT } from '../stage.js';
-import { T } from '../theme.js';
+import { label, thin, fatLine } from '../../kit.js';
+import { clamp, ease, rng, pct, num } from '../../math.js';
+import { DOT } from '../../stage.js';
+import { T } from '../../theme.js';
 
 export default {
-  id: 'pca', n: '02', nav: 'Correlation', level: 'Level 3 · Linear algebra', cam: [-3.1, 1.7, 2.9],
+  id: 'pca', ref: '3.3', nav: 'PCA', cam: [-3.1, 1.7, 2.9],
   title: 'When everything moves together, you own one bet',
   tex: String.raw`\Sigma v=\lambda v\qquad \text{explained}=\dfrac{\lambda_1}{\lambda_1+\lambda_2+\lambda_3}`,
   plain: 'Each dot is one trading day, placed by the returns of three stocks. Uncorrelated, the cloud is a round ball. As correlation rises it stretches into a cigar. The <b>glowing axis</b> is the first principal component: the single shared direction ("the market") that explains most of the movement.',
@@ -59,7 +59,7 @@ export default {
         { k: 'Each stock alone (risk)', v: '20.0%' }, { k: 'Equal mix of all three', v: pct(vol), tone: 'good' },
         { k: 'Risk removed by diversifying', v: pct(0.2 - vol), tone: 0.2 - vol < 0.02 ? 'bad' : 'good' },
       ],
-      code: `# corr: 1 on the diagonal, ${num(p.rho)} elsewhere\ncov = qm.covariance_from_vols_corr([0.2]*3, corr)\nqm.pca_explained_variance(cov)[0]       # ${num(ex, 3)}\nqm.portfolio_volatility([1/3]*3, cov)   # ${num(vol, 4)}`,
+      code: `la = qm.linear_algebra\n# corr: 1 on the diagonal, ${num(p.rho)} elsewhere\ncov = la.covariance_from_vols_corr(\n    [0.2]*3, corr)\nla.pca_explained_variance(cov)[0]   # ${num(ex, 3)}\nla.portfolio_volatility(\n    [1/3]*3, cov)                   # ${num(vol, 4)}`,
     };
   },
 };
