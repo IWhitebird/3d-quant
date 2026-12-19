@@ -1,5 +1,18 @@
 // Level 2 · Statistics. JavaScript ports of qtmath/level02_statistics.py: same names in camelCase, same numbers.
-import { mean, solve } from '../math.js';
+import { mean, normCdf, solve, stdev } from '../math.js';
+
+// 2.1 Standard error
+export const standardError = (sigma, n) => sigma / Math.sqrt(n); // SE = sigma / sqrt(n)
+export const sampleStandardError = x => stdev(x) / Math.sqrt(x.length);
+export const requiredSampleSize = (sigma, targetSe) => (sigma / targetSe) ** 2; // observations needed for a given SE
+
+// 2.2 t-stat of a Sharpe (Sharpe and periods in the same units: annual with years, monthly with months)
+export const sharpeTStat = (sharpe, periods) => sharpe * Math.sqrt(periods);
+export function sharpePValue(sharpe, periods, twoSided = true) { // normal approximation
+  const t = sharpeTStat(sharpe, periods);
+  return twoSided ? Math.min(1, 2 * normCdf(-Math.abs(t))) : normCdf(-t);
+}
+export const periodsForTStat = (sharpe, tTarget = 2) => (tTarget / sharpe) ** 2;
 
 // 2.3 OLS regression
 export function olsBeta(X, y, addIntercept = false) { // beta = (X'X)^-1 X'y; X is a list of rows (or of numbers for one variable)
@@ -29,3 +42,9 @@ export function rSquared(y, yPred) { // 1 - SS_res / SS_tot
   for (let i = 0; i < y.length; i++) { res += (y[i] - yPred[i]) ** 2; tot += (y[i] - my) ** 2; }
   return 1 - res / tot;
 }
+
+// 2.5 Multiple testing
+export const probAtLeastOneFalseWin = (nTests, alpha = 0.05) => 1 - (1 - alpha) ** nTests; // P(at least one false win)
+export const bonferroniAlpha = (alpha, nTests) => alpha / nTests; // per-test bar that keeps the whole family near alpha
+export const testsForFalseWinProb = (targetProb, alpha = 0.05) => Math.log(1 - targetProb) / Math.log(1 - alpha);
+export const expectedFalseWins = (nTests, alpha = 0.05) => nTests * alpha;
