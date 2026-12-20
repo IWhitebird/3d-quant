@@ -8,3 +8,6 @@ dist/
 
 # local reference copy of the source repo (quant-trading-math); never committed
 .temp/
+
+# agent worktrees and other local Claude Code state
+.claude/
