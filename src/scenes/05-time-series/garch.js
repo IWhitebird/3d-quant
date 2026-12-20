@@ -23,7 +23,7 @@ export default {
     { key: 'shock', label: "Today's fall", min: 0, max: 0.1, step: 0.005, value: 0.05, fmt: v => '−' + pct(v) },
   ],
   tries: [
-    { label: 'A −9% crash today', set: { alpha: 0.08, beta: 0.9, shock: 0.09 }, note: 'Tomorrow\'s forecast jumps to 3.3% a day, and the extra height takes 34 days to halve. Trade smaller while the wall is up.' },
+    { label: 'A −9% crash today', set: { alpha: 0.08, beta: 0.9, shock: 0.09 }, note: 'Tomorrow\'s forecast jumps to 3.0% a day, and the extra height takes 34 days to halve. Trade smaller while the wall is up.' },
     { label: 'Short memory (β = 0.5)', set: { alpha: 0.08, beta: 0.5, shock: 0.05 }, note: 'Shocks are forgotten within a day or two: the wall barely rises and drops straight back. Calm no longer follows calm.' },
     { label: 'No reaction at all (α = 0)', set: { alpha: 0, beta: 0.9, shock: 0.05 }, note: 'With α = 0 the wall is flat: every day gets the same forecast, however wild yesterday was. That is the constant-volatility world GARCH replaced.' },
   ],
@@ -32,7 +32,7 @@ export default {
     const slabs = makeBars(g, ND), wall = makeRibbon(g, ND + 1, { color: T.ink, opacity: 0.22 }), ahead = makeRibbon(g, NF + 1, { color: T.ink, opacity: 0.1 });
     const top = fatLine(g, ND + 1, 0xffffff, 2.5, 1.4), topF = fatLine(g, NF + 1, T.sub, 2, 1), banks = [1, -1].map(() => fatLine(g, ND + NF + 1, T.line, 1.5, 1)), today = fatLine(g, 2, T.mark, 2.5, 1.1);
     thin(g, [[x0, H(base), 0], [x1, H(base), 0]], T.line, 0.55); thin(g, [[x0, 0, 0], [x1, 0, 0]], T.line, 0.35);
-    label(g, 'long-run level ' + pct(base), [x1 - 0.3, H(base) - 0.07, 0], { size: 0.075 }); label(g, '200 days of moves', [(x0 + xT) / 2, 0, 1.15], { color: T.ink }); label(g, 'forecast', [(xT + x1) / 2, 0, 1.15], { color: T.ink });
+    label(g, 'long-run level ' + pct(base), [x1 + 0.3, H(base), 0], { size: 0.075 }); label(g, '200 days of moves', [(x0 + xT) / 2, 0, 1.15], { color: T.ink }); label(g, 'forecast', [(xT + x1) / 2, 0, 1.15], { color: T.ink });
     label(g, 'up days', [x0 + 0.1, 0, 0.82], { size: 0.08 }); label(g, 'down days', [x0 + 0.12, 0, -0.85], { size: 0.08 });
     const lNext = label(g, 'tomorrow', [0, 0, 0], { color: T.markText, size: 0.09 }), lWall = label(g, 'expected volatility', [0, 0, 0], { color: T.ink, size: 0.085 });
     return (p, t, rv) => {
@@ -51,7 +51,7 @@ export default {
         l.commit(Math.max(2, Math.round((ND + NF + 1) * ease(rv * 1.2)))); l.line.material.opacity = 0.75;
       });
       const yN = H(m.next); today.set(0, xT, 0, 0); today.set(1, xT, yN, 0); today.commit(); today.line.material.opacity = late;
-      lNext.setText('tomorrow: ' + pct(m.next)); lNext.position.set(xT + 0.04, yN + 0.1, 0); lNext.material.opacity = late;
+      lNext.setText('tomorrow: ' + pct(m.next)); lNext.position.set(xT + 0.04, yN + 0.2, 0); lNext.material.opacity = late;
       lWall.position.set(X(88), H(Math.sqrt(Math.max(m.v[70], m.v[80], m.v[90], m.v[100]))) + 0.1, 0); lWall.material.opacity = late;
     };
   },

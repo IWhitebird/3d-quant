@@ -29,7 +29,7 @@ export default {
   tries: [
     { label: 'The raw sample (δ = 0)', set: { delta: 0, days: 20 }, note: 'Twenty days cannot pin down 36 different numbers. The table is jagged and red, and its condition number is 21 when the true table’s is 3: an optimiser fed this will chase noise.' },
     { label: 'The best blend', set: { delta: 0.57, days: 20 }, note: 'Shrunk 57% of the way, the error is 48% lower than the raw sample. It is also the blend the Ledoit-Wolf formula picks without seeing the truth. Going all the way to the target keeps only 16%.' },
-    { label: 'A full year of data', set: { delta: 0.15, days: 250 }, note: 'With 250 days the sample is already close to the truth. The best blend falls to 0.15 and removes only 15% of the error. The more data you have, the less you shrink.' },
+    { label: 'A full year of data', set: { delta: 0.15, days: 250 }, note: 'With 250 days the sample is already close to the truth. The best blend falls to about 0.16 and removes only 15% of the error. The more data you have, the less you shrink.' },
   ],
   init(g) {
     const Y0 = 0.16, KH = 0.42, SP = 0.19, ZC = 0.22, ZW = -1.0, B0 = 0.66, BH = 0.56, bars = makeBars(g, N * N), h = new Float32Array(N * N);
