@@ -1,6 +1,6 @@
 // Level 8 · Portfolio and risk. JavaScript ports of qtmath/level08_portfolio_risk.py: same names in camelCase, same numbers.
 // (kelly_bet_fraction lives in src/math.js as kellyFraction, where the Kelly scene has always used it.)
-import { normInv, normPdf } from '../math.js';
+import { mean, normInv, normPdf, solve, stdev } from '../math.js';
 
 // 8.5 VaR, ES and drawdown
 export const parametricVar = (sigma, value, confidence = 0.95) => normInv(confidence) * sigma * value; // normal VaR = z sigma V
@@ -10,3 +10,28 @@ export function maxDrawdown(equity) { // largest peak-to-trough fall, as a posit
   for (const e of equity) { if (e > peak) peak = e; if ((peak - e) / peak > worst) worst = (peak - e) / peak; }
   return worst;
 }
+
+// 8.1 CAPM
+export function beta(assetReturns, marketReturns) { // Cov(R_i, R_m) / Var(R_m)
+  const ma = mean(assetReturns), mm = mean(marketReturns); let cov = 0, v = 0;
+  for (let i = 0; i < marketReturns.length; i++) { cov += (assetReturns[i] - ma) * (marketReturns[i] - mm); v += (marketReturns[i] - mm) ** 2; }
+  return cov / v;
+}
+export const capmExpectedReturn = (betaI, rf, marketReturn) => rf + betaI * (marketReturn - rf); // fair pay for carrying market risk
+export const alpha = (realizedReturn, betaI, rf, marketReturn) => realizedReturn - capmExpectedReturn(betaI, rf, marketReturn); // what is left over
+
+// 8.2 Fama-French 3-factor
+export function olsFactorLoadings(excessReturns, factors) { // fit R_i - rf = alpha + b MKT + s SMB + h HML; returns [alpha, b, s, h]
+  const rows = factors.map(f => [1, ...(typeof f === 'number' ? [f] : f)]), k = rows[0].length;
+  const A = Array.from({ length: k }, () => new Array(k).fill(0)), c = new Array(k).fill(0);
+  rows.forEach((r, i) => { for (let p = 0; p < k; p++) { c[p] += r[p] * excessReturns[i]; for (let q = 0; q < k; q++) A[p][q] += r[p] * r[q]; } });
+  return solve(A, c);
+}
+export const famaFrenchExpectedExcess = (alphaI, b, s, h, mkt, smb, hml) => alphaI + b * mkt + s * smb + h * hml;
+
+// 8.3 Sharpe ratio
+export const sharpeRatio = (returns, rf = 0) => (mean(returns) - rf) / stdev(returns); // per period, sample standard deviation
+export const annualizeSharpe = (srPeriod, periodsPerYear = 252) => srPeriod * Math.sqrt(periodsPerYear);
+
+// 8.4 Kelly for a continuous asset (the coin-flip version is kellyFraction in src/math.js)
+export const kellyContinuous = (mu, rf, sigma) => (mu - rf) / sigma ** 2;
