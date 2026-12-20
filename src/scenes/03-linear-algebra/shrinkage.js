@@ -32,7 +32,7 @@ export default {
     { label: 'A full year of data', set: { delta: 0.15, days: 250 }, note: 'With 250 days the sample is already close to the truth. The best blend falls to 0.15 and removes only 15% of the error. The more data you have, the less you shrink.' },
   ],
   init(g) {
-    const Y0 = 0.16, KH = 0.42, SP = 0.19, ZC = 0.22, ZW = -1.0, B0 = 0.66, BH = 0.56, bars = makeBars(g, N * N), h = new Float32Array(N * N), c = new THREE.Color();
+    const Y0 = 0.16, KH = 0.42, SP = 0.19, ZC = 0.22, ZW = -1.0, B0 = 0.66, BH = 0.56, bars = makeBars(g, N * N), h = new Float32Array(N * N);
     const glass = makePlane(g, { w: 1.62, d: 1.62, opacity: 0.07 }); glass.position.set(0, Y0, ZC);
     label(g, 'covariance table, 8 assets', [0, 0, ZC + 1.02], { color: T.ink });
     const curve = fatLine(g, STEPS + 1, 0xffffff, 2.5, 1.4), stem = fatLine(g, 2, T.mark, 2, 1.1), tick = fatLine(g, 2, 0xffffff, 1.5, 1);
@@ -47,7 +47,7 @@ export default {
         const q = i * N + j, x = (j - 3.5) * SP, z = (i - 3.5) * SP + ZC, v = M[i][j];
         h[q] = damp(h[q], Math.max(v * KH, 0.006 - Y0) * ease(rv * 2.6 - (i + j) * 0.11), 9, dt);
         const off = clamp((Math.abs(v - TRUE[i][j]) - 0.22) / 0.14); // only a clear miss turns red
-        bars.set(q, x, Y0, z, 0.15, h[q], 0.15, c.copy(i === j ? T.matte.bone : T.matte.grey).lerp(T.matte.red, off * off * (3 - 2 * off)));
+        bars.set(q, x, Y0, z, 0.15, h[q], 0.15, off > 0.5 ? T.matte.red : i === j ? T.matte.bone : T.matte.grey); // a block is either close to the truth or flagged: blending bone into red gives salmon
       }
       bars.commit();
       const want = Math.max(s.err[0], s.err[STEPS]); top = top ? damp(top, want, 6, dt) : want;

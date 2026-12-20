@@ -28,7 +28,7 @@ export default {
   ],
   init(g) {
     const xL = -1.05, xR = 0.35, xE = xR + 0.12, xT = xE + 0.06, y0 = 0.34, lanes = [-0.5, 0.6], D = 0.3;
-    const bars = lanes.map(() => makeBars(g, MAXN)), truth = lanes.map(() => fatLine(g, MAXN + 2, 0xffffff, 2.5, 1.4)), miss = fatLine(g, 2, T.mark, 4, 1.1), drift = makeRibbon(g, MAXN + 1, { color: T.mark, opacity: 0.5 });
+    const bars = lanes.map(() => makeBars(g, MAXN)), truth = lanes.map(() => fatLine(g, MAXN + 2, 0xffffff, 2.5, 1.2)), miss = fatLine(g, 2, T.mark, 4, 1.1), drift = makeRibbon(g, MAXN + 1, { color: T.mark, opacity: 0.5 });
     lanes.forEach(z => { thin(g, [[xL, y0, z], [xE, y0, z]], T.line, 0.4); label(g, '0', [xL - 0.09, y0, z], { size: 0.075 }); });
     const text = (s, z, y, o) => { const l = label(g, s, [0, y, z], o); l.put = () => l.position.setX(xT + l.scale.x / 2); l.put(); return l; }; // a left-aligned line of text beside a row
     text('Simple returns', lanes[0], 0.7, { color: T.ink, size: 0.105 }); text('Log returns', lanes[1], 0.7, { color: T.ink, size: 0.105 });

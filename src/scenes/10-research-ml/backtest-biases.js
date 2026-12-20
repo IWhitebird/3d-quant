@@ -38,7 +38,7 @@ export default {
   init(g) {
     const ZL = [-0.72, 0, 0.72], NAMES = ['the backtest', 'traded a day later', 'after costs'], lanes = ZL.map((z, l) => ({
       fill: makeRibbon(g, M + 1, l ? { color: T.mark, opacity: 0.11 } : { opacity: 0.16 }), ghost: l ? fatLine(g, M + 1, T.line, 1.2, 1) : null,
-      zero: fatLine(g, 2, T.line, 1.2, 1), line: fatLine(g, M + 1, 0xffffff, 3, 1.4),
+      zero: fatLine(g, 2, T.line, 1.2, 1), line: fatLine(g, M + 1, 0xffffff, 3, 1.2),
       name: label(g, NAMES[l], [0, 0, z], { color: T.ink, size: 0.085 }), up: label(g, '', [0, 0, z], { color: T.ink, size: 0.085 }), down: label(g, '', [0, 0, z], { color: T.markText, size: 0.085 }),
     }));
     const bone = lanes[0].line.line.material.color.clone();

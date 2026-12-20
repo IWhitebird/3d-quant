@@ -32,8 +32,8 @@ export default {
   ],
   init(g) {
     const zB = -0.75, zF = 0.5, y0 = 0.26, KS = 6.5, X = i => -1 + 2 * i / ND, Yp = v => clamp(0.22 + 0.75 * (v - B0 + 0.02) / (B1 - B0 + 0.12), 0.04, 1.1), Ys = v => clamp(y0 + KS * v, 0.02, 1.02);
-    const lineA = fatLine(g, ND + 1, 0xffffff, 2.5, 1.4), lineB = fatLine(g, ND + 1, T.line, 1.5, 0.8), tie = makeRibbon(g, ND + 1, { color: T.ink, opacity: 0.3 });
-    const gapLine = fatLine(g, ND + 1, 0xffffff, 2.5, 1.4), gapFill = makeRibbon(g, ND + 1, { color: T.ink, opacity: 0.14 }), heal = fatLine(g, ND + 1 - T0, T.sub, 1.5, 1), half = fatLine(g, 2, T.mark, 3, 1.1);
+    const lineA = fatLine(g, ND + 1, 0xffffff, 2.5, 1.15), lineB = fatLine(g, ND + 1, T.line, 1.5, 0.8), tie = makeRibbon(g, ND + 1, { color: T.ink, opacity: 0.3 });
+    const gapLine = fatLine(g, ND + 1, 0xffffff, 2.5, 1.15), gapFill = makeRibbon(g, ND + 1, { color: T.ink, opacity: 0.14 }), heal = fatLine(g, ND + 1 - T0, T.sub, 1.5, 1), half = fatLine(g, 2, T.mark, 3, 1.1);
     thin(g, [[-1, 0, zB], [1, 0, zB]]); thin(g, [[-1, y0, zF], [1, y0, zF]], T.line, 0.5); thin(g, [[X(T0), 0, zF], [X(T0), y0, zF]], T.line, 0.3);
     label(g, 'Two related stocks', [-0.45, 1.2, zB], { color: T.ink }); label(g, 'The gap between them', [0.1, 0, zF + 0.34], { color: T.ink });
     label(g, 'no gap', [-1.2, y0, zF], { size: 0.075 }); label(g, 'day 0', [-0.95, 0, zF + 0.14], { size: 0.075 }); label(g, 'day 160', [0.92, 0, zF + 0.14], { size: 0.075 }); label(g, 'shock', [X(T0), 0, zF + 0.14], { size: 0.075 });

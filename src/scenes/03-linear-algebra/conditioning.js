@@ -18,7 +18,7 @@ export default {
   id: 'conditioning', ref: '3.4', nav: 'Conditioning', cam: [-3.4, 2.5, 3.4],
   title: 'Near-twin assets make the optimiser go wild',
   tex: String.raw`\kappa=\dfrac{\lambda_{\max}}{\lambda_{\min}}=\dfrac{1+\rho}{1-\rho}`,
-  plain: 'The bowl is the risk of every portfolio of two assets, long or short. When the assets are alike, owning both is steep, but <b>long one and short the other</b> costs almost no risk: the bowl becomes a canyon with a flat floor. Each dot is the "safest mix" worked out from slightly different risk estimates. On a flat floor a tiny error slides the answer a long way.',
+  plain: 'The bowl is the risk of every portfolio of two assets, long or short. When the assets are alike, <b>long one and short the other</b> costs almost no risk: the bowl becomes a canyon with a flat floor. Each dot is the "safest mix" from slightly different risk estimates. On a flat floor a tiny error slides the answer a long way.',
   controls: [
     { key: 'rho', label: 'How alike the two assets are', min: 0, max: 0.99, step: 0.01, value: 0.9, fmt: v => num(v) },
     { key: 'noise', label: 'Error in each risk estimate', min: 0, max: 0.1, step: 0.005, value: 0.02, fmt: v => pct(v) },

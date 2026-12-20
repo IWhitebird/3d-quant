@@ -26,7 +26,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tip { z-index: 2; position: fixed; top: 26px; right: 28px; color: var(--dim); font-size: 12.5px; }
 
 .card {
-  position: fixed; top: 76px; max-height: calc(100vh - 190px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .18) transparent;
+  position: fixed; top: 76px; max-height: calc(100vh - 174px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .18) transparent;
   background: var(--glass); backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5);
   border: 1px solid var(--edge); border-radius: 22px; padding: 24px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .06);
@@ -59,7 +59,7 @@ h2 { font: 600 11.5px var(--sans); letter-spacing: .1em; text-transform: upperca
 .hero .hv.bad { color: var(--bad); text-shadow: 0 0 34px rgba(251, 113, 133, .45); }
 .hero .hv.warn { color: var(--warn); text-shadow: 0 0 34px rgba(252, 211, 77, .4); }
 .hero .hk { color: var(--muted); font-size: 13.5px; margin-top: 8px; }
-.ctl { margin-bottom: 15px; }
+.ctl { margin-bottom: 13px; }
 .ctl label { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; color: var(--soft); margin-bottom: 7px; }
 .ctl output { font: 600 13.5px var(--mono); color: var(--text); }
 input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: none; margin: 0; cursor: pointer; }
@@ -76,19 +76,19 @@ dt { color: var(--muted); font-size: 13.5px; display: flex; align-items: center;
 dt i { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 10px currentColor; }
 dd { margin: 0; font: 600 13.5px var(--mono); text-align: right; }
 dd.good { color: var(--good); } dd.warn { color: var(--warn); } dd.bad { color: var(--bad); }
-details { margin-top: 20px; border-top: 1px solid var(--edge); padding-top: 14px; }
+details { margin-top: 16px; border-top: 1px solid var(--edge); padding-top: 12px; }
 summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 pre { font: 12px/1.6 var(--mono); color: #c9d3ee; background: rgba(0, 0, 0, .3); border-radius: 10px; padding: 11px 12px; margin: 10px 0 0; overflow-x: auto; }
 
 #caption {
-  position: fixed; left: 50%; bottom: 112px; transform: translate(-50%, 12px); max-width: min(560px, calc(100vw - 800px)); min-width: 280px;
+  position: fixed; left: 50%; bottom: 104px; transform: translate(-50%, 12px); max-width: min(560px, calc(100vw - 800px)); min-width: 280px;
   background: var(--glass); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
   border-radius: 16px; padding: 13px 18px; text-align: center; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .4s, transform .4s;
 }
 #caption.on { opacity: 1; transform: translate(-50%, 0); }
 
 #dock {
-  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px; max-width: calc(100vw - 24px);
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px; max-width: calc(100vw - 24px);
   background: var(--glass); backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5); border: 1px solid var(--edge); border-radius: 20px;
   box-shadow: 0 18px 50px rgba(0, 0, 0, .5);
 }

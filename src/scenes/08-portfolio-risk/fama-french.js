@@ -8,7 +8,7 @@ const MKT = 0.06, SMB = 0.02, HML = 0.03; // what each kind of risk has paid per
 const signed = v => (v >= 0 ? '+' : '−') + pct(Math.abs(v));
 
 export default {
-  id: 'fama-french', ref: '8.2', nav: 'Fama-French', cam: [-1.4, 2.0, 4.5],
+  id: 'fama-french', ref: '8.2', nav: 'Fama-French', cam: [-1.3, 1.9, 4.2],
   title: 'Much of what looks like alpha is a tilt you can buy',
   tex: String.raw`R_i-r_f=\alpha+b\,\mathrm{MKT}+s\,\mathrm{SMB}+h\,\mathrm{HML}`,
   plain: 'Three kinds of risk are known to pay: owning the <b>market</b>, owning <b>small</b> companies, and owning <b>cheap</b> ("value") ones. On the left, three bars and an arrow show how much of each a fund carries. On the right its return builds up from those three, block by block. Only what is left on top is <b>alpha</b>.',
@@ -25,7 +25,7 @@ export default {
   ],
   init(g) {
     // left: factor space. Market runs along x, small companies toward you, value up. One unit of loading is U long.
-    const O = [-1, 0.3, -0.6], U = 0.5, TH = 0.06, P = (b, h, s) => [O[0] + U * b, O[1] + U * h, O[2] + U * s];
+    const O = [-1, 0.3, -0.6], U = 0.5, TH = 0.11, P = (b, h, s) => [O[0] + U * b, O[1] + U * h, O[2] + U * s];
     const plate = makePlane(g, { w: 2 * U, d: 2 * U, opacity: 0.05 }); plate.position.set(O[0] + U, O[1], O[2] + U / 2);
     thin(g, [P(0, 0, 0), P(2.12, 0, 0)]); thin(g, [P(0, 0, -0.5), P(0, 0, 1.62)]); thin(g, [P(0, -0.5, 0), P(0, 1.62, 0)]);
     [[P(2, 0, -0.5), P(2, 0, 1.5)], [P(0, 0, 1.5), P(2, 0, 1.5)], [P(0, 0, -0.5), P(2, 0, -0.5)], [P(1, 0, -0.5), P(1, 0, 1.5)], [P(0, 0, 1), P(2, 0, 1)]].forEach(l => thin(g, l, T.line, 0.22));
@@ -36,7 +36,7 @@ export default {
     const tip = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.13, 20).translate(0, -0.065, 0), new THREE.MeshBasicMaterial({ color: T.flat.bone.clone().multiplyScalar(1.15) })); g.add(tip);
     const lFund = label(g, 'the fund', [0, 0, 0], { color: '#ffffff', size: 0.09 }), up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();
     // right: the fund's return, built up block by block
-    const xs = [0.16, 0.41, 0.66, 0.91], zw = 0.6, w = 0.18, bars = makeBars(g, 4), steps = [0, 1, 2].map(() => fatLine(g, 2, T.line, 1.2, 0.9));
+    const xs = [0.1, 0.43, 0.76, 1.09], zw = 0.5, w = 0.27, bars = makeBars(g, 4), steps = [0, 1, 2].map(() => fatLine(g, 2, T.line, 1.2, 0.9));
     ['market', 'size', 'value', 'alpha'].forEach((s, i) => label(g, s, [xs[i], 0, zw + 0.22], { size: 0.075, color: i === 3 ? T.ink : T.sub }));
     const made = fatLine(g, 2, T.mark, 2, 1.1), lMade = label(g, 'the fund made', [0, 0, 0], { color: T.markText, size: 0.085 });
     const lUp = label(g, 'alpha', [0, 0, 0], { color: '#ffffff', size: 0.09 }), lDn = label(g, 'alpha', [0, 0, 0], { color: T.markText, size: 0.09 });

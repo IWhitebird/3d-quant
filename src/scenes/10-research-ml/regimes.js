@@ -35,7 +35,7 @@ export default {
   ],
   init(g) {
     const zf = 0.5, zb = -0.55, W = 2 / DAYS, mid = 0.31, base = 0.46, B = v => base + 0.62 * v, bars = makeBars(g, DAYS), truth = makeBars(g, DAYS), h = new Float32Array(DAYS);
-    const fill = makeRibbon(g, DAYS, { opacity: 0.3 }), line = fatLine(g, DAYS, 0xffffff, 2.5, 1.3);
+    const fill = makeRibbon(g, DAYS, { opacity: 0.3 }), line = fatLine(g, DAYS, 0xffffff, 2.5, 1.1);
     thin(g, [[-1, mid, zf], [1, mid, zf]], T.line, 0.4); thin(g, [[-1, 0, zf + 0.14], [1, 0, zf + 0.14]]);
     label(g, 'Two hundred trading days', [0, 0, zf + 0.55], { color: T.ink }); label(g, 'daily returns', [-1.02, mid, zf + 0.3], { color: T.ink, size: 0.085 });
     thin(g, [[-1, B(0), zb], [1, B(0), zb]]); thin(g, [[-1, B(0.5), zb], [1, B(0.5), zb]], T.line, 0.28); thin(g, [[-1, B(0), zb], [-1, B(1) + 0.03, zb]]);
