@@ -1,5 +1,7 @@
 # 3D Quant
 
+![3D Quant: quant trading math you can see](public/og.jpg)
+
 **Quant trading math you can see.** Fifty interactive 3D scenes, one for each core formula behind trading systems, grouped into ten levels from probability to machine learning. Built for beginners, useful for people who already know the formulas.
 
 **Live: [iwhitebird.github.io/3d-quant](https://iwhitebird.github.io/3d-quant/)**
