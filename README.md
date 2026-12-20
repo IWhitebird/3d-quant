@@ -125,6 +125,7 @@ bun start        # dev server on http://localhost:11000, opens the browser
 | `bun start` | Same, and opens the browser |
 | `bun run build` | Production build into `dist/` |
 | `bun run preview` | Serve the production build locally |
+| `bun run typecheck` | Type-check everything (the build does this first) |
 | `bun test` | Unit tests for the math |
 | `bun run lint` | ESLint |
 
@@ -137,16 +138,17 @@ In the app: the dock at the bottom picks a level (1 to 10) and a formula, ☰ op
 ```
 index.html              page shell
 src/
-  main.js               panels, controls, navigation, scene switching, render loop
-  stage.js              renderer, bloom, camera, lights, floor
-  kit.js                shared drawing helpers: surfaces, lines, labels, markers, bars, dots, ribbons, path bundles
-  math.js               shared numeric core (normal distribution, seeded random numbers, solver) and number formatting
-  theme.js              the palette, every colour in one place
+  main.ts               panels, controls, navigation, scene switching, render loop
+  stage.ts              renderer, bloom, camera, lights, floor
+  kit.ts                shared drawing helpers: surfaces, lines, labels, markers, bars, dots, ribbons, path bundles
+  math.ts               shared numeric core (normal distribution, seeded random numbers, solver) and number formatting
+  theme.ts              the palette, every colour in one place
+  scene.ts              what a scene and a level are: the types every scene is checked against
   styles.css            UI styles, film grain
-  qtmath/               the formulas themselves: JavaScript ports of the reference Python, one file per level
+  qtmath/               the formulas themselves: TypeScript ports of the reference Python, one file per level
   scenes/
-    index.js            the registry: imports the ten levels
-    01-probability/     one folder per level: an index.js listing its scenes, and one file per formula
+    index.ts            the registry: imports the ten levels
+    01-probability/     one folder per level: an index.ts listing its scenes, and one file per formula
     ...
     10-research-ml/
 tests/                  reference values for the math, one file per level
@@ -154,10 +156,12 @@ tests/                  reference values for the math, one file per level
 
 ### Adding a scene
 
-Create `src/scenes/<level>/your-scene.js` and add it to that level's `index.js`. A scene is a plain object:
+Create `src/scenes/<level>/your-scene.ts` and add it to that level's `index.ts`. A scene is a plain object passed through `defineScene`:
 
-```js
-export default {
+```ts
+import { defineScene } from '../../scene';
+
+export default defineScene({
   id: 'my-scene', ref: '5.6', nav: 'Dock label',   // id is the link (#my-scene), ref the formula number
   title: 'The one-line takeaway',
   tex: String.raw`y = f(x)`,            // KaTeX
@@ -171,10 +175,10 @@ export default {
   read(params) {                        // numbers for the right-hand panel
     return { hero: { v: '42', k: 'what this number means' }, rows: [], code: 'python_call()' };
   },
-};
+});
 ```
 
-`params` are eased toward the slider values, so shapes morph instead of jumping. `reveal` runs from 0 to 1 when the scene opens and drives the build-up animation. The model sits in a box with x and z from -1 to 1 and height from 0 to 1.
+`params` is typed from the scene's own `controls`: a slider is a `number`, a switch is one of its options, and a mistyped key in a "try this" is a compile error. The values are eased toward the sliders, so shapes morph instead of jumping. `reveal` runs from 0 to 1 when the scene opens and drives the build-up animation. The model sits in a box with x and z from -1 to 1 and height from 0 to 1.
 
 House rules for the look: big shapes are matte (`makeBars`, `T.matte`), only thin lines glow, vermilion means a loss, a danger or "you are here", and all text in the scene goes through `label()`.
 
@@ -182,7 +186,7 @@ House rules for the look: big shapes are matte (`makeBars`, `T.matte`), only thi
 
 The formulas, level structure and reference values follow [quant-trading-math](https://github.com/51bodila/quant-trading-math) by @51bodila (MIT): 10 levels, 50 formulas, with tested Python. The numbers shown here are checked against the same values in `tests/`, and each scene's "Same number in Python" panel is a call into that package.
 
-Built with [three.js](https://threejs.org), [KaTeX](https://katex.org) and [Vite](https://vite.dev).
+Built with [three.js](https://threejs.org), [KaTeX](https://katex.org), [Vite](https://vite.dev) and TypeScript.
 
 ## License
 
