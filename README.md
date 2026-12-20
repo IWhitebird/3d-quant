@@ -2,6 +2,8 @@
 
 **Quant trading math you can see.** Fifty interactive 3D scenes, one for each core formula behind trading systems, grouped into ten levels from probability to machine learning. Built for beginners, useful for people who already know the formulas.
 
+**Live: [iwhitebird.github.io/3d-quant](https://iwhitebird.github.io/3d-quant/)**
+
 ![Random price paths scene](docs/preview.jpg)
 
 Every scene has sliders that reshape the picture as you drag, one headline number, "try this" buttons that walk you through the key insight, and the matching Python call.
@@ -129,7 +131,7 @@ bun start        # dev server on http://localhost:11000, opens the browser
 | `bun test` | Unit tests for the math |
 | `bun run lint` | ESLint |
 
-The build uses relative paths, so `dist/` can be hosted from any static host or sub-path.
+The build uses relative paths, so `dist/` can be hosted from any static host or sub-path. Every push to `main` is built and published to GitHub Pages by `.github/workflows/pages.yml`.
 
 In the app: the dock at the bottom picks a level (1 to 10) and a formula, ☰ opens an index of all fifty, and the ← → keys step through them. Every scene has its own link (`#kelly`, `#garch`, ...).
 

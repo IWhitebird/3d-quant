@@ -2,6 +2,7 @@
   "name": "3d-quant",
   "version": "0.1.0",
   "description": "Quant trading math, explained in interactive 3D.",
+  "homepage": "https://iwhitebird.github.io/3d-quant/",
   "private": true,
   "type": "module",
   "license": "MIT",
